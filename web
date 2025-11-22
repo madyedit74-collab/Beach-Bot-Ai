@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Beach Bot — AI Beach Cleaning Robot</title>
+  <style>
+    /* --- Basic tokens --- */
+    :root{
+      --bg-primary:#000000;
+      --bg-secondary:#121212;
+      --bg-overlay: rgba(255,255,255,0.04);
+      --text-primary:#ffffff;
+      --text-secondary: rgba(255,255,255,0.85);
+      --text-muted:#777777;
+      --border-subtle: rgba(255,255,255,0.06);
+      --brand-primary: #00FFD1;
+      --brand-active: #6FD2C0;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#root{height:100%}
+    body{
+      font-family: "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+      background: var(--bg-primary);
+      color:var(--text-primary);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    /* --- Header --- */
+    .dark-header{
+      position:fixed;
+      top:0;left:0;right:0;
+      height:80px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:16px 8%;
+      background: rgba(0,0,0,0.7);
+      border-bottom:1px solid var(--border-subtle);
+      z-index:1200;
+      backdrop-filter: blur(8px);
+    }
+    .logo{
+      font-weight:700;
+      font-size:20px;
+      color:var(--brand-primary);
+      letter-spacing:1.5px;
+    }
+    .nav{
+      display:flex;gap:24px;align-items:center;
+    }
+    .nav a{ color:var(--text-muted); text-decoration:none; font-size:16px }
+    .nav a:hover{ color:var(--text-primary) }
+
+    /* --- Page container --- */
+    .container{ padding-top:110px; max-width:1400px; margin:0 auto; padding-left:8%; padding-right:8%; }
+
+    /* --- Hero --- */
+    .hero{
+      min-height: calc(100vh - 110px);
+      display:flex;
+      gap:48px;
+      align-items:center;
+      margin-bottom:60px;
+    }
+    .hero-left{ flex:1; max-width:650px; }
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--bg-overlay);
+      padding:8px 14px;border-radius:6px;border:1px solid var(--border-subtle);
+      color:var(--brand-primary); font-weight:600; margin-bottom:18px;
+      opacity:0; transform:translateY(18px); animation:fadeInUp .7s .1s forwards;
+    }
+    .hero-title{ font-size:56px; font-weight:700; margin-bottom:12px; opacity:0; transform:translateY(18px); animation:fadeInUp .7s .25s forwards; }
+    .hero-sub{ font-size:20px; color:var(--brand-primary); margin-bottom:18px; opacity:0; transform:translateY(18px); animation:fadeInUp .7s .4s forwards; }
+    .hero-desc{ color:var(--text-secondary); font-size:16px; line-height:1.7; margin-bottom:26px; opacity:0; transform:translateY(18px); animation:fadeInUp .7s .55s forwards; }
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:6px;border:none;
+      background:var(--brand-primary); color:#000; font-weight:700; cursor:pointer; box-shadow:0 8px 28px rgba(0,255,209,0.08);
+    }
+
+    /* hero-right simple image/3D placeholder */
+    .hero-right{ flex:1; display:flex;justify-content:center;align-items:center; }
+    .hero-visual{
+      width:720px;height:480px;background:linear-gradient(180deg,#071019,#0d1117);
+      border-radius:12px;border:1px solid var(--border-subtle);
+      display:flex;align-items:center;justify-content:center; color:var(--text-muted);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    }
+
+    /* --- Sections --- */
+    section.card{
+      background:var(--bg-secondary);
+      padding:36px;border-radius:12px;margin-bottom:28px;border:1px solid var(--border-subtle);
+    }
+    h2.section-title{
+      font-size:36px;margin-bottom:10px;color:var(--text-primary)
+    }
+    .divider{ width:86px;height:4px;background:var(--brand-primary); border-radius:4px;margin-bottom:18px; }
+
+    .about p{ color:var(--text-secondary); line-height:1.8; margin-bottom:12px; font-size:16px; }
+
+    /* components grid */
+    .components-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;
+    }
+    .comp{
+      background:var(--bg-primary);border:1px solid var(--border-subtle);padding:18px;border-radius:10px;transition:transform .2s, box-shadow .2s;
+    }
+    .comp:hover{ transform:translateY(-6px); box-shadow:0 12px 40px rgba(0,255,209,0.06); border-color:var(--brand-primary) }
+    .comp h4{ font-size:16px;color:var(--text-primary); margin-top:8px }
+
+    /* process list */
+    .process{ display:flex;flex-direction:column; gap:14px; max-width:870px; }
+    .proc-step{ display:flex; gap:18px; align-items:flex-start; background:var(--bg-overlay); padding:14px; border-radius:8px; border:1px solid var(--border-subtle) }
+    .proc-num{ font-size:22px;color:var(--brand-primary); font-weight:800; min-width:48px }
+    .proc-content p{ color:var(--text-secondary); line-height:1.5 }
+
+    /* images grid */
+    .images-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; margin-top:12px }
+    .img-card{ background:var(--bg-secondary); border-radius:10px; overflow:hidden; border:1px solid var(--border-subtle) }
+    .img-card img{ width:100%; height:240px; object-fit:cover; display:block }
+    .img-caption{ padding:12px 14px; color:var(--text-secondary) }
+    .img-caption h4{ color:var(--text-primary); margin-bottom:6px; font-size:16px }
+
+    /* footer */
+    footer.site-footer{ padding:40px 8%; text-align:center; color:var(--text-muted); margin-top:36px; border-top:1px solid var(--border-subtle) }
+    footer.site-footer .brand{ color:var(--text-primary); font-weight:700; margin-bottom:8px }
+
+    /* animations */
+    @keyframes fadeInUp{
+      from{ opacity:0; transform:translateY(18px) } to{ opacity:1; transform:translateY(0) }
+    }
+
+    /* responsive */
+    @media (max-width:960px){
+      .hero{ flex-direction:column; padding-bottom:40px }
+      .hero-visual{ width:100%; height:320px }
+      .hero-title{ font-size:40px }
+    }
+    @media (max-width:560px){
+      .dark-header{ padding:12px 5% }
+      .nav{ display:none }
+      .hero-title{ font-size:32px }
+    }
+  </style>
+</head>
+<body>
+  <header class="dark-header">
+    <div class="logo">BEACH BOT</div>
+    <nav class="nav">
+      <a href="#about">About</a>
+      <a href="#components">Components</a>
+      <a href="#process">Process</a>
+      <a href="#tech">Technology</a>
+      <a href="#gallery">Gallery</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="badge">⚡ AI-Powered Beach Cleaning</div>
+        <div class="hero-title">Beach Bot</div>
+        <div class="hero-sub">Automated trash-collecting rover for beach environments</div>
+        <div class="hero-desc">
+          An advanced autonomous rover developed to clean beaches efficiently using AI-driven trash detection and a motorized conveyor collection mechanism.
+        </div>
+        <button class="btn" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+          Explore Project →
+        </button>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-visual" id="hero-visual">
+          <!-- If you want Spline 3D, replace this div with embedded Spline iframe or script -->
+          <div style="text-align:center; color:var(--text-muted); padding:18px;">
+            3D / Model Preview placeholder<br><small style="color:var(--text-muted)">(Spline scene can be embedded here)</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="card about">
+      <h2 class="section-title">About the Project</h2>
+      <div class="divider"></div>
+      <p>
+        Beach Bot is an autonomous rover designed to detect, identify and collect trash from beaches. It uses AI-based image processing to detect plastic bottles, wrappers, cans, shells, and other debris. The robot is built to reduce human effort and improve environmental cleanliness using automated beach sweeping technology.
+      </p>
+      <p>
+        The bot uses a conveyor mechanism to lift trash and store it in a rear container while navigating sandy terrains using GPS and IMU.
+      </p>
+    </section>
+
+    <!-- COMPONENTS -->
+    <section id="components" class="card">
+      <h2 class="section-title">Main Components</h2>
+      <div class="divider"></div>
+
+      <div class="components-grid" id="components-grid">
+        <!-- JS will populate -->
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section id="process" class="card">
+      <h2 class="section-title">Working Process</h2>
+      <div class="divider"></div>
+
+      <div class="process" id="process-list">
+        <!-- JS will populate -->
+      </div>
+    </section>
+
+    <!-- TECHNOLOGIES -->
+    <section id="tech" class="card">
+      <h2 class="section-title">Technologies Used</h2>
+      <div class="divider"></div>
+
+      <div class="components-grid" id="tech-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
+        <!-- JS will populate -->
+      </div>
+    </section>
+
+    <!-- GALLERY (Prototype) -->
+    <section id="gallery" class="card">
+      <h2 class="section-title">Prototype Images</h2>
+      <div class="divider"></div>
+
+      <div class="images-grid" id="prototype-grid">
+        <!-- JS will populate -->
+      </div>
+    </section>
+
+    <!-- ADDITIONAL IMAGES -->
+    <section class="card">
+      <h2 class="section-title">Additional Images</h2>
+      <div class="divider"></div>
+
+      <div class="images-grid" id="additional-grid">
+        <!-- JS will populate -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="brand">© 2025 Beach Bot | Final Year Project</div>
+    <div class="sub">Developed by: BEACH BOT</div>
+  </footer>
+
+  <script>
+    /* --- Data (from your provided React arrays) --- */
+    const components = [
+      '4WD Rover Chassis',
+      'Raspberry Pi / Jetson Nano',
+      'RGB Camera',
+      'Ultrasonic Sensors',
+      'GPS Module',
+      'IMU (Accelerometer + Gyroscope)',
+      'LiDAR (Optional)',
+      'Roller / Conveyor Collector',
+      'Trash Container',
+      'Li-ion Battery Pack',
+      'Wi-Fi Module'
+    ];
+
+    const technologies = [
+      { title: 'Artificial Intelligence', description: 'Image-based trash detection using deep learning models (e.g., CNN, YOLO).' },
+      { title: 'Machine Learning', description: 'Classification models to categorize waste types (plastic, paper, metal, organic).' },
+      { title: 'Navigation Systems', description: 'GPS for coarse location tracking and IMU for motion stabilization and dead-reckoning.' },
+      { title: 'Sensor Integration', description: 'Ultrasonic sensors for close-range obstacle avoidance and safe navigation.' },
+      { title: 'Embedded Computing', description: 'Jetson Nano / Raspberry Pi for running vision models and motor control.' },
+      { title: 'Communication', description: 'Wi-Fi to send logs and telemetry to a dashboard for monitoring and analytics.' }
+    ];
+
+    const workingProcess = [
+      { step:'01', title:'Start & Navigation', description:'Bot powers up and begins area sweep using predefined GPS waypoints or manual remote start.' },
+      { step:'02', title:'Obstacle Detection', description:'Ultrasonic sensors scan for obstacles (people, rocks, furniture); bot plans avoidance path.' },
+      { step:'03', title:'Trash Identification', description:'Camera captures frames; onboard AI model analyzes images to detect and localize trash items.' },
+      { step:'04', title:'Approach & Collect', description:'When trash is confirmed, bot aligns, lowers intake, and conveyor/roller lifts item into the container.' },
+      { step:'05', title:'Store & Continue', description:'Collected trash is stored in rear bin; bot resumes sweep until bin full or mission complete.' },
+      { step:'06', title:'Data Logging', description:'For each pickup, bot logs timestamp, GPS coordinates, trash type, and image snapshot; data sent to server/dashboard via Wi-Fi.' },
+      { step:'07', title:'Return & Unload', description:'When mission ends or battery low, bot returns to base for unloading and charging.' }
+    ];
+
+    const prototypeImages = [
+      { url: 'https://customer-assets.emergentagent.com/job_bot-shore-clean/artifacts/hu7hvuoj_WhatsApp%20Image%202025-11-09%20at%2020.59.15_6808d02a.jpg', caption:'Prototype Top View', description:'Shows chassis and conveyor layout' },
+      { url: 'https://images.unsplash.com/photo-1616347877094-5a02692c212f', caption:'Side View with Conveyor', description:'Shows motor and roller mechanism' },
+      { url: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwzfHxjaXJjdWl0JTIwYm9hcmR8ZW58MHx8fHwxNzYzODMwNTIyfDA&ixlib=rb-4.1.0&q=85', caption:'Sensor Placement Close-up', description:'Camera, ultrasonic, IMU placement' },
+      { url: 'https://images.pexels.com/photos/8566564/pexels-photo-8566564.jpeg', caption:'Dashboard Screenshot', description:'Sample telemetry and trash-count graphs' }
+    ];
+
+    const additionalImages = [
+      { url: 'https://images.unsplash.com/photo-1699602049631-57a2e3dada16', caption:'Field Test Photo', description:'Bot operating on sand' },
+      { url: 'https://images.unsplash.com/photo-1562408590-e32931084e23?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwxfHxjaXJjdWl0JTIwYm9hcmR8ZW58MHx8fHwxNzYzODMwNTIyfDA&ixlib=rb-4.1.0&q=85', caption:'Internal Electronics', description:'Jetson/RPi, wiring, battery' },
+      { url: 'https://images.unsplash.com/photo-1742767069929-0c663150b164?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwyfHxyb2JvdGljcyUyMHNlbnNvcnN8ZW58MHx8fHwxNzYzODMwNTE2fDA&ixlib=rb-4.1.0&q=85', caption:'Collection Bin Detail', description:'Showing collected waste' }
+    ];
+
+    /* --- Render helpers --- */
+    function mountComponents(){
+      const grid = document.getElementById('components-grid');
+      components.forEach(text=>{
+        const el = document.createElement('div');
+        el.className='comp';
+        el.innerHTML = `<div style="display:flex;align-items:center;gap:12px">
+                          <div style="width:48px;height:48px;border-radius:8px;background:var(--bg-overlay);display:flex;align-items:center;justify-content:center;color:var(--brand-primary);font-weight:800">⚙️</div>
+                          <div><h4>${text}</h4></div>
+                        </div>`;
+        grid.appendChild(el);
+      });
+    }
+    function mountTech(){
+      const grid = document.getElementById('tech-grid');
+      technologies.forEach(t=>{
+        const el = document.createElement('div');
+        el.className='comp';
+        el.innerHTML = `<h4>${t.title}</h4><p style="color:var(--text-secondary);line-height:1.5;margin-top:8px">${t.description}</p>`;
+        grid.appendChild(el);
+      });
+    }
+    function mountProcess(){
+      const list = document.getElementById('process-list');
+      workingProcess.forEach(p=>{
+        const el = document.createElement('div');
+        el.className='proc-step';
+        el.innerHTML = `<div class="proc-num">${p.step}</div><div class="proc-content"><h4 style="margin:0;color:var(--text-primary)">${p.title}</h4><p style="margin-top:6px">${p.description}</p></div>`;
+        list.appendChild(el);
+      });
+    }
+    function mountGallery(){
+      const grid = document.getElementById('prototype-grid');
+      prototypeImages.forEach(img=>{
+        const c = document.createElement('div');
+        c.className='img-card';
+        c.innerHTML = `<img src="${img.url}" alt="${img.caption}" onerror="this.style.opacity=0.75; this.style.filter='grayscale(40%)'">
+                       <div class="img-caption"><h4>${img.caption}</h4><div style="font-size:13px;color:var(--text-muted)">${img.description}</div></div>`;
+        grid.appendChild(c);
+      });
+    }
+    function mountAdditional(){
+      const grid = document.getElementById('additional-grid');
+      additionalImages.forEach(img=>{
+        const c = document.createElement('div');
+        c.className='img-card';
+        c.innerHTML = `<img src="${img.url}" alt="${img.caption}" onerror="this.style.opacity=0.75; this.style.filter='grayscale(40%)'">
+                       <div class="img-caption"><h4>${img.caption}</h4><div style="font-size:13px;color:var(--text-muted)">${img.description}</div></div>`;
+        grid.appendChild(c);
+      });
+    }
+
+    /* mount everything on DOM ready */
+    document.addEventListener('DOMContentLoaded', ()=>{
+      mountComponents();
+      mountTech();
+      mountProcess();
+      mountGallery();
+      mountAdditional();
+    });
+
+  </script>
+</body>
+</html>
